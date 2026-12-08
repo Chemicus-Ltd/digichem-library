@@ -337,26 +337,26 @@ def test_frequencies(result_set, num, index, frequency, intensity):
             result_set.vibrations[-1].frequency
 
 
-@pytest.mark.parametrize("result_set, total, coords, axis_angle, plane_angle", [
+@pytest.mark.parametrize("result_set, total, vector, axis_angle, plane_angle", [
         (pytest.lazy_fixture("gaussian_PDM_result"), 2.5104, (0.0, 2.5103, -0.0001), 90.0, 0.0),
         (pytest.lazy_fixture("gaussian_PDM_ES_result"), 0.6147, (0.0001, -0.6147, 0.0001), 90.0, 0.0),
         (pytest.lazy_fixture("turbomole_PDM_result"), 2.2041, (-0.000743401, -2.20405438, -0.000494493), 90.0, 0.0),
     ])
-def test_pdm(result_set, total, coords, axis_angle, plane_angle):
+def test_pdm(result_set, total, vector, axis_angle, plane_angle):
     """Test the permanent dipole moment"""
      
-    check_dipole(result_set.pdm, total, coords)
+    check_dipole(result_set.pdm, total, vector)
     
     # Check angles
     assert float(result_set.pdm.X_axis_angle) == pytest.approx(axis_angle, abs=1e-1)
     assert float(result_set.pdm.XY_plane_angle) == pytest.approx(plane_angle, abs=1e-1)
 
 
-@pytest.mark.parametrize("result_set, number, total, coords", [
+@pytest.mark.parametrize("result_set, number, total, vector", [
         (pytest.lazy_fixture("gaussian_TDM_result"), 20, 0.587906, (0.0, -0.0003, 0.5879)),
         (pytest.lazy_fixture("turbomole_TDM_result"), 10, 0.558102, (-0.000628, -0.000132, 0.558096))
     ])
-def test_tedm(result_set, number, total, coords):
+def test_tedm(result_set, number, total, vector):
     """Test electronic transition dipole moments"""
     # Check number of dipoles.
     assert len([excited_state.transition_dipole_moment for excited_state in result_set.excited_states if excited_state.transition_dipole_moment.electric is not None]) == number
@@ -364,15 +364,15 @@ def test_tedm(result_set, number, total, coords):
     # Check the S1 moments are correct.
     s1_tdm = result_set.excited_states.get_state("S(1)").transition_dipole_moment
     
-    # Check coords and magnitude.
-    check_dipole(s1_tdm.electric, total, coords)
+    # Check vector and magnitude.
+    check_dipole(s1_tdm.electric, total, vector)
 
 
-@pytest.mark.parametrize("result_set, number, total, coords", [
+@pytest.mark.parametrize("result_set, number, total, vector", [
         (pytest.lazy_fixture("gaussian_TDM_result"), 20, 0.6909, (0.6909, 0.0, 0.0)),
         (pytest.lazy_fixture("turbomole_TDM_result"), 10, 0.673292, (0.673218, -0.000274, -0.000274))
     ])
-def test_tmdm(result_set, number, total, coords):
+def test_tmdm(result_set, number, total, vector):
     """Test magnetic transition dipole moments"""
     
     # Check number of dipoles.
@@ -381,8 +381,8 @@ def test_tmdm(result_set, number, total, coords):
     # Check the S1 moments are correct.
     s1_tdm = result_set.excited_states.get_state("S(1)").transition_dipole_moment
     
-    # Check coords and magnitude.
-    check_dipole(s1_tdm.magnetic, total, coords, abs = 1e-3)
+    # Check vector and magnitude.
+    check_dipole(s1_tdm.magnetic, total, vector, abs = 1e-3)
 
 
 @pytest.mark.parametrize("result_set, state, g_lum", [
@@ -397,8 +397,8 @@ def test_g_lum(result_set, state, g_lum):
     tmdm = tdm.magnetic.gaussian_cgs_vector
     
     # Test values in Gaussian-CGS units.))
-    check_float_list(tedm, tuple(254.35e-20 * i for i in tdm.electric.vector_coords))
-    check_float_list(tmdm, tuple(-0.97401e-20 * i for i in tdm.magnetic.vector_coords))
+    check_float_list(tedm, tuple(254.35e-20 * i for i in tdm.electric.vector))
+    check_float_list(tmdm, tuple(-0.97401e-20 * i for i in tdm.magnetic.vector))
     
     # Check angle.
     # angle = (tedm[0] * tmdm[0] + tedm[1] * tmdm[1] + tedm[2] * tmdm[2]) / ( ((tedm[0]**2 + tedm[1] **2 + tedm[2] **2)**0.5) * ((tmdm[0]**2 + tmdm[1] **2 + tmdm[2] **2)**0.5) )

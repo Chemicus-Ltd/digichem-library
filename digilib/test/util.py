@@ -110,23 +110,23 @@ def check_float_list(test_list, expected_list, abs = 1e-4):
         assert test_list[list_index] == pytest.approx(expected_list[list_index], abs=abs)
 
 
-def check_dipole(dipole_moment, total, coords, abs = 1e-4):
+def check_dipole(dipole_moment, total, vector, abs = 1e-4):
     """
     Helper function to check a dipole moment (PDM, TEDM or TMDM) matches some expected values.
     """
     # Check both converted and unconverted coords.
     # First, unconverted.
-    check_float_list(dipole_moment._vector_coords, coords, abs)
+    check_float_list(dipole_moment._vector, vector, abs)
 
     # Then, converted
     if dipole_moment.atoms:
-        coords = dipole_moment.atoms.apply_transformation(coords)
+        vector = dipole_moment.atoms.apply_rotations(vector)
 
     try:
-        check_float_list(dipole_moment.vector_coords, coords, abs)
+        check_float_list(dipole_moment.vector, vector, abs)
 
     except AssertionError:
-        raise AssertionError("{} != {}".format(dipole_moment.vector_coords, coords))
+        raise AssertionError("{} != {}".format(dipole_moment.vector, vector))
 
     # Check total
     assert dipole_moment.total == pytest.approx(total, abs = abs)
