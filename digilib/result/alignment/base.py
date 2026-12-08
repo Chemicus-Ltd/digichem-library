@@ -248,7 +248,7 @@ class Alignment(Atom_list, Dynamic_parent):
     
     def apply_transformation(self, coords):
         """
-        Apply the transformations that have been used to align this atom set to a set of coordinates.
+        Apply the transformations that have been used to align this atom set to a new set of coordinates.
         
         This method is useful if you have objects that you would like to re-align to this atom set, but you don't want to influence the actual alignment process (eg, dipole moments).
         
@@ -256,8 +256,29 @@ class Alignment(Atom_list, Dynamic_parent):
         :return: The transformed coordinates as a tuple.
         """
         # First, translate.
-        coords = self.translate_coords(coords, self.translations)
+        coords = self.apply_translations(coords)
         # Now, rotate.
+        coords = self.apply_rotations(coords)
+        # Return as a tuple.
+        return coords
+
+    def apply_translations(self, coords):
+        """
+        Apply the translations that have been used to align this atom set to a new set of coordinates.
+
+        :param coords: A list-like set of 3 coordinates (X, Y, Z).
+        :return: The transformed coordinates as a tuple.
+        """
+        coords = self.translate_coords(coords, self.translations)
+        return coords
+
+    def apply_rotations(self, coords):
+        """
+        Apply the rotations that have been used to align this atom set to a new set of coordinates.
+
+        :param coords: A list-like set of 3 coordinates (X, Y, Z).
+        :return: The transformed coordinates as a tuple.
+        """
         for axis, theta in self.rotations:
             coords = self.rotate_coords(coords, axis, theta)
 
