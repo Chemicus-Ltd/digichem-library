@@ -30,7 +30,7 @@ class Dipole_moment_ABC(Result_object):
         """
         The dipole moment total (root-sum-square of the dipole moment vector).
         """
-        return math.sqrt( self.vector_coords[0] ** 2 + self.vector_coords[1] ** 2 + self.vector_coords[2] ** 2)
+        return math.sqrt( (self.vector_coords[0] - self.origin_coords[0]) ** 2 + (self.vector_coords[1] - self.origin_coords[1]) ** 2 + (self.vector_coords[2] - self.origin_coords[2]) ** 2)
     
     def __init__(self, origin_coords, vector_coords, atoms = None):
         """
@@ -41,7 +41,7 @@ class Dipole_moment_ABC(Result_object):
         :param atoms: Optional atoms atom list object which is used to calculate addition data about this dipole moment. 
         """
         super().__init__()
-        # The start of our vector, normally (0,0,0).
+        # The start of our vector, normally (0,0,0) but it can be moved by atom alignment.
         self.origin_coords = self._origin_coords = origin_coords
         # The end of our vector.
         self.vector_coords = self._vector_coords = vector_coords
@@ -63,40 +63,6 @@ class Dipole_moment_ABC(Result_object):
         Name that describes this dipole moment.
         """
         return "PDM"
-    
-    # @property
-    # def origin_coords(self):
-    #     """
-    #     The origin coords of this vector as a tuple of (x, y, z). origin_coords is automatically realigned by the atoms alignment object of this dipole, use _origin_coords if you do not want this behaviour.
-    #     """
-    #     if False or len(self.atoms) > 0:
-    #         return self.atoms.apply_transformation(self._origin_coords)
-    #     else:
-    #         return self._origin_coords
-        
-    # @origin_coords.setter
-    # def origin_coords(self, value):
-    #     """
-    #     Set the origin coords of this dipole.
-    #     """
-    #     self._origin_coords = value
-        
-    # @property
-    # def vector_coords(self):
-    #     """
-    #     The ending coords of this vector as a tuple of (x, y, z). vector_coords is automatically realigned by the atoms alignment object of this dipole, use _vector_coords if you do not want this behaviour.
-    #     """
-    #     if False or len(self.atoms) > 0:
-    #         return self.atoms.apply_transformation(self._vector_coords)
-    #     else:
-    #         return self._vector_coords
-        
-    # @vector_coords.setter
-    # def vector_coords(self, value):
-    #     """
-    #     Set the ending coords of this dipole.
-    #     """
-    #     self._vector_coords = value
         
     def __float__(self):
         """
@@ -135,6 +101,16 @@ class Dipole_moment_ABC(Result_object):
             return Angle(math.fabs(self.atoms.get_XY_plane_angle(self.origin_coords, self.vector_coords)), "rad")
         else:
             return None
+
+    @property
+    def gaussian_cgs_origin(self):
+        """
+        The vector of this dipole moment in Gaussian-cgs units.
+        
+        Note that the sign of the vector will be reversed in Gaussian-cgs units.
+        See J. Phys. Chem. Lett. 2021, 21, 686-695.
+        """
+        return tuple(self.to_gaussian_cgs(coord) for coord in self.origin_coords)
     
     @property
     def gaussian_cgs_vector(self):
@@ -154,8 +130,9 @@ class Dipole_moment_ABC(Result_object):
         Note that the sign of the vector will be reversed in Gaussian-cgs units.
         See J. Phys. Chem. Lett. 2021, 21, 686-695.
         """
+        cgs_origin = self.gaussian_cgs_origin
         cgs_vector = self.gaussian_cgs_vector
-        return math.sqrt( cgs_vector[0] **2 + cgs_vector[1] **2 + cgs_vector[2] **2 )
+        return math.sqrt( (cgs_vector[0] - cgs_origin[0]) **2 + (cgs_vector[1] - cgs_origin[1]) **2 + (cgs_vector[2] - cgs_origin[2]) **2 )
     
     def angle(self, other, cgs = True):
         """
@@ -188,12 +165,12 @@ class Dipole_moment_ABC(Result_object):
         :param cgs: Whether to find the angle in Gaussian-cgs units or standard units (the direction of magnetic dipole moments is reversed in the former).
         """
         if cgs:
-            vector_a = self.gaussian_cgs_vector
-            vector_b = other.gaussian_cgs_vector
+            vector_a = [self.gaussian_cgs_vector[i] - self.gaussian_cgs_origin[i] for i in range(3)]
+            vector_b = [other.gaussian_cgs_vector[i] - other.gaussian_cgs_origin[i] for i in range(3)]
         
         else:
-            vector_a = self.vector_coords
-            vector_b = other.vector_coords
+            vector_a = [self.vector_coords[i] - self.origin_coords[i] for i in range(3)]
+            vector_b = [other.vector_coords[i] - other.vector_coords[i] for i in range(3)]
             
         vector_a_total = math.sqrt( vector_a[0] **2 + vector_a[1] **2 + vector_a[2] **2 )
         vector_b_total = math.sqrt( vector_b[0] **2 + vector_b[1] **2 + vector_b[2] **2 )
@@ -347,7 +324,7 @@ class Dipole_moment(Dipole_moment_ABC, Electric_dipole_moment_mixin):
         :result: A single Dipole_moment object, or None if no dipole information is available.
         """
         try:
-            return self(parser.results.atoms.apply_transformation(parser.data.moments[0]), parser.results.atoms.apply_transformation(parser.data.moments[1]), parser.results.atoms)
+            return self(parser.data.moments[0], parser.data.moments[1], parser.results.atoms)
         except AttributeError:
             return None
     

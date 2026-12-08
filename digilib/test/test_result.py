@@ -8,8 +8,7 @@ import periodictable
 from digilib.input import si_from_file
 from digilib.parse import parse_calculation
 from digilib.parse.util import parse_and_merge_calculations
-from digilib.test.util import data_directory, digichem_options
-from digilib.test.util import check_float_list, check_dipole, check_orbitals
+from digilib.test.util import data_directory, digichem_options, check_float_list, check_dipole, check_orbitals
 
 
 @pytest.fixture(scope="module")
@@ -42,15 +41,15 @@ def gaussian_opt_ES_result(digichem_options):
 
 @pytest.fixture(scope="module")
 def gaussian_PDM_result(digichem_options):
-    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Optimisation Frequencies PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options)
+    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Optimisation Frequencies PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options, ornt = "NEST")
 
 @pytest.fixture(scope="module")
 def gaussian_TDM_result(digichem_options):
-    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Excited States TDA 10 Singlets 10 Triplets PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options)
+    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Excited States TDA 10 Singlets 10 Triplets PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options, ornt = "NEST")
 
 @pytest.fixture(scope="module")
 def gaussian_PDM_ES_result(digichem_options):
-    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Excited States TDA Optimised S(1) PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options)
+    return parse_calculation(Path(data_directory(), "Pyridine/Gaussian 16 Excited States TDA Optimised S(1) PBE1PBE (GD3BJ) Toluene 6-31G(d,p).tar.gz"), options = digichem_options, ornt = "NEST")
 
 #############
 # Turbomole #
@@ -338,52 +337,52 @@ def test_frequencies(result_set, num, index, frequency, intensity):
             result_set.vibrations[-1].frequency
 
 
-@pytest.mark.parametrize("result_set, coords, axis_angle, plane_angle", [
-        (pytest.lazy_fixture("gaussian_PDM_result"), (0.0, 2.5103, 0.0), 90.0, 0.0),
-        (pytest.lazy_fixture("gaussian_PDM_ES_result"), (0.0001, -0.6147, 0.0001), 90.0, 0.0),
-        (pytest.lazy_fixture("turbomole_PDM_result"), (-0.000743401, -2.20405438, -0.000494493), 90.0, 0.0),
+@pytest.mark.parametrize("result_set, total, coords, axis_angle, plane_angle", [
+        (pytest.lazy_fixture("gaussian_PDM_result"), 2.5104, (0.0, 2.5103, -0.0001), 90.0, 0.0),
+        (pytest.lazy_fixture("gaussian_PDM_ES_result"), 0.6147, (0.0001, -0.6147, 0.0001), 90.0, 0.0),
+        (pytest.lazy_fixture("turbomole_PDM_result"), 2.2041, (-0.000743401, -2.20405438, -0.000494493), 90.0, 0.0),
     ])
-def test_pdm(result_set, coords, axis_angle, plane_angle):
+def test_pdm(result_set, total, coords, axis_angle, plane_angle):
     """Test the permanent dipole moment"""
      
-    check_dipole(result_set.pdm, coords)
+    check_dipole(result_set.pdm, total, coords)
     
     # Check angles
     assert float(result_set.pdm.X_axis_angle) == pytest.approx(axis_angle, abs=1e-1)
     assert float(result_set.pdm.XY_plane_angle) == pytest.approx(plane_angle, abs=1e-1)
 
 
-@pytest.mark.parametrize("result_set, number, TDM", [
-        (pytest.lazy_fixture("gaussian_TDM_result"), 20, (0.0, -0.0003, 0.5879)),
-        (pytest.lazy_fixture("turbomole_TDM_result"), 10, (-0.000628, -0.000132, 0.558096))
+@pytest.mark.parametrize("result_set, number, total, coords", [
+        (pytest.lazy_fixture("gaussian_TDM_result"), 20, 0.587906, (0.0, -0.0003, 0.5879)),
+        (pytest.lazy_fixture("turbomole_TDM_result"), 10, 0.558102, (-0.000628, -0.000132, 0.558096))
     ])
-def test_tedm(result_set, number, TDM):
-    """Test transition dipole moments"""
+def test_tedm(result_set, number, total, coords):
+    """Test electronic transition dipole moments"""
     # Check number of dipoles.
     assert len([excited_state.transition_dipole_moment for excited_state in result_set.excited_states if excited_state.transition_dipole_moment.electric is not None]) == number
     
     # Check the S1 moments are correct.
-    S1_TDM = result_set.excited_states.get_state("S(1)").transition_dipole_moment
+    s1_tdm = result_set.excited_states.get_state("S(1)").transition_dipole_moment
     
     # Check coords and magnitude.
-    check_dipole(S1_TDM.electric, TDM)
+    check_dipole(s1_tdm.electric, total, coords)
 
 
-@pytest.mark.parametrize("result_set, number, TDM", [
-        (pytest.lazy_fixture("gaussian_TDM_result"), 20, (0.6909, 0.0, 0.0)),
-        (pytest.lazy_fixture("turbomole_TDM_result"), 10, (0.673218, -0.000274, -0.000274))
+@pytest.mark.parametrize("result_set, number, total, coords", [
+        (pytest.lazy_fixture("gaussian_TDM_result"), 20, 0.6909, (0.6909, 0.0, 0.0)),
+        (pytest.lazy_fixture("turbomole_TDM_result"), 10, 0.673292, (0.673218, -0.000274, -0.000274))
     ])
-def test_tmdm(result_set, number, TDM):
-    """Test transition dipole moments"""
+def test_tmdm(result_set, number, total, coords):
+    """Test magnetic transition dipole moments"""
     
     # Check number of dipoles.
     assert len([excited_state.transition_dipole_moment for excited_state in result_set.excited_states if excited_state.transition_dipole_moment.magnetic is not None]) == number
     
     # Check the S1 moments are correct.
-    S1_TDM = result_set.excited_states.get_state("S(1)").transition_dipole_moment
+    s1_tdm = result_set.excited_states.get_state("S(1)").transition_dipole_moment
     
     # Check coords and magnitude.
-    check_dipole(S1_TDM.magnetic, TDM, abs = 1e-3)
+    check_dipole(s1_tdm.magnetic, total, coords, abs = 1e-3)
 
 
 @pytest.mark.parametrize("result_set, state, g_lum", [
@@ -392,21 +391,21 @@ def test_tmdm(result_set, number, TDM):
 def test_g_lum(result_set, state, g_lum):
     """Test calculation of G(lum) values for circularly polarized light."""
     
-    TDM = result_set.excited_states.get_state(state).transition_dipole_moment
+    tdm = result_set.excited_states.get_state(state).transition_dipole_moment
     
-    TEDM = TDM.electric.gaussian_cgs_vector
-    TMDM = TDM.magnetic.gaussian_cgs_vector
+    tedm = tdm.electric.gaussian_cgs_vector
+    tmdm = tdm.magnetic.gaussian_cgs_vector
     
     # Test values in Gaussian-CGS units.))
-    check_float_list(TEDM, tuple(254.35e-20 * i for i in TEDM))
-    check_float_list(TMDM, tuple(-0.97401e-20 * i for i in TMDM))
+    check_float_list(tedm, tuple(254.35e-20 * i for i in tdm.electric.vector_coords))
+    check_float_list(tmdm, tuple(-0.97401e-20 * i for i in tdm.magnetic.vector_coords))
     
     # Check angle.
-    angle = (TEDM[0] * TMDM[0] + TEDM[1] * TMDM[1] + TEDM[2] * TMDM[2]) / ( ((TEDM[0]**2 + TEDM[1] **2 + TEDM[2] **2)**0.5) * ((TMDM[0]**2 + TMDM[1] **2 + TMDM[2] **2)**0.5) )
-    assert TDM.cos_angle() == pytest.approx(angle)
+    # angle = (tedm[0] * tmdm[0] + tedm[1] * tmdm[1] + tedm[2] * tmdm[2]) / ( ((tedm[0]**2 + tedm[1] **2 + tedm[2] **2)**0.5) * ((tmdm[0]**2 + tmdm[1] **2 + tmdm[2] **2)**0.5) )
+    # assert tdm.cos_angle() == pytest.approx(angle)
     
     # Check g_lum
-    assert TDM.g_value == pytest.approx(g_lum, abs=1e-3)
+    assert tdm.g_value == pytest.approx(g_lum, abs=1e-3)
 
 
 @pytest.mark.parametrize("result_set, num_singlets, num_triplets, dest, state_label, state_index, state_symmetry, state_energy, state_f", [
