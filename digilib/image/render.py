@@ -634,8 +634,7 @@ class Dipole_image_maker(Structure_image_maker):
         ]:
             if dipole is not None:
                 dipoles.append([
-                    [float(coord) for coord in dipole.origin_coords],
-                    [float((coord - dipole.origin_coords[index]) * scaling + (dipole.origin_coords[index])) for index, coord in enumerate(dipole.vector_coords)],
+                    *dipole.to_coords(apply_transformations = True, scaling = scaling),
                     colour
                 ])
         
