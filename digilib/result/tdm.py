@@ -88,7 +88,7 @@ class Electric_transition_dipole_moment(Transition_dipole_moment_ABC, Electric_d
             return [
                 self(state_level = index +1,
                 origin_coords = (0,0,0),
-                vector_coords = (parser.au_to_debye(tdm[0]), parser.au_to_debye(tdm[1]), parser.au_to_debye(tdm[2])),
+                vector = (parser.au_to_debye(tdm[0]), parser.au_to_debye(tdm[1]), parser.au_to_debye(tdm[2])),
                 atoms = parser.results.atoms) for index, tdm in enumerate(parser.data.etdips)]
         except AttributeError:
             return []
@@ -117,7 +117,7 @@ class Magnetic_transition_dipole_moment(Transition_dipole_moment_ABC, Magnetic_d
             return [
                 self(state_level = index +1,
                 origin_coords = (0,0,0),
-                vector_coords = tdm,
+                vector = tdm,
                 atoms = parser.results.atoms) for index, tdm in enumerate(parser.data.etmagdips)]
         except AttributeError:
             return []
