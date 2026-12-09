@@ -694,12 +694,8 @@ class Dipole_image_maker(Structure_image_maker):
             return ( (0.0,0.0,0.0), (0.0,0.0,0.0))
         
         else:
-            # We don't use the normal origin_coords/vector_coords because these are already rotated, while we want/need to do this rotation with the camera in VMD.
-            # Hence use _origin_coords/_vector_coods, which aren't rotated.
-            return (
-                tuple([float(coord) for coord in dipole._origin_coords]),
-                tuple([float((coord - dipole._origin_coords[index]) * scaling + (dipole._origin_coords[index])) for index, coord in enumerate(dipole._vector_coords)])
-            ) 
+            # We don't need rotations/translations applied, we'll do it all in-camera with VMD
+            return dipole.to_coords(apply_transformations = False, scaling = scaling)
         
     @property
     def VMD_signature(self):
