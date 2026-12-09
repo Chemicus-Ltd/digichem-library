@@ -105,14 +105,14 @@ class Parser_abc():
         """
         Short name to describe this calculation result.
         """
-        return self.name or "Parser"
+        return self.mol_name or "Parser"
     
     @property
     def description(self):
         """
         A name/path that describes the file(s) being parsed, used for error messages etc.
         """
-        return self.name or "Parser"
+        return self.mol_name or "Parser"
 
     def parse(self):
         """
