@@ -10,7 +10,7 @@ from digilib.datas import get_resource
 # Package metadata.#
 ####################
 
-__version__ = "8.1.4"
+__version__ = "8.1.5"
 _v_parts = __version__.split("-")[0].split(".")
 major_version = int(_v_parts[0])
 minor_version = int(_v_parts[1])
@@ -29,7 +29,7 @@ __author__ = [
 ]
 
 # Program date (when we were last updated). This is changed automatically.
-_last_updated_string = "09/12/2026"
+_last_updated_string = "10/12/2026"
 last_updated = datetime.strptime(_last_updated_string, "%d/%m/%Y")
 
 # The sys attribute 'frozen' is our flag, '_MEIPASS' is the dir location.

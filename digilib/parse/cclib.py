@@ -89,17 +89,3 @@ class Cclib_parser(File_parser_abc):
         Perform any setup before line-by-line parsing.
         """
         # Do nothing.
-        
-    @classmethod
-    def au_to_debye(self, au):
-        """
-        Convert a dipole moment in au to debye.
-        """
-        return au * 2.541746473
-    
-    @classmethod
-    def bohr_to_angstrom(self, bohr_distance):
-        """
-        Convert a length in bohr to angstrom.
-        """
-        return bohr_distance * 0.529177210903
