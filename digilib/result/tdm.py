@@ -91,7 +91,11 @@ class Electric_transition_dipole_moment(Transition_dipole_moment_ABC, Electric_d
                 vector = (parser.au_to_debye(tdm[0]), parser.au_to_debye(tdm[1]), parser.au_to_debye(tdm[2])),
                 atoms = parser.results.atoms) for index, tdm in enumerate(parser.data.etdips)]
         except AttributeError:
-            return []
+            if not hasattr(parser.data, "etdips"):
+                return []
+
+            else:
+                raise
 
 
 class Magnetic_transition_dipole_moment(Transition_dipole_moment_ABC, Magnetic_dipole_moment_mixin):

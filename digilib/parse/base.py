@@ -367,6 +367,20 @@ class Parser_abc():
         # Return the populated result set for convenience.
         return self.results
 
+    @classmethod
+    def au_to_debye(self, au):
+        """
+        Convert a dipole moment in au to debye.
+        """
+        return au * 2.541746473
+    
+    @classmethod
+    def bohr_to_angstrom(self, bohr_distance):
+        """
+        Convert a length in bohr to angstrom.
+        """
+        return bohr_distance * 0.529177210903
+
 
 class File_parser_abc(Parser_abc):
     """ABC for all parsers."""
