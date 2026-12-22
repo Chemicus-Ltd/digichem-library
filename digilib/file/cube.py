@@ -639,3 +639,38 @@ class Xtb_to_density_cube(File_converter):
         
         if self.sanitize:
             sanitize_modern_cubes(self.output)
+
+
+class XYZ_writer(File_maker):
+    """
+    A standin for a cube writer that generates an XYZ file from a result object.
+
+    XYZ files do not contain wavefunction/density data, unlike a real cube, but otherwise they can be used as a stand-in
+    for the Batoms renderer to generate structure/dipole renders etc.
+    """
+
+    output_file_type = "xyz"
+
+    def __init__(self, output, result = None, **kwargs):
+        self.result = result
+        super().__init__(output, **kwargs)
+
+    def check_can_make(self):
+        """
+        Check whether it is feasible to try and create the files(s) that we represent.
+        
+        Reasons for making not being possible are varied and are up to the inheriting class, but include eg, a required input (cube, fchk) file not being given.
+        
+        This method returns nothing, but will raise an File_maker_exception exception if the rendering is not possible.
+        """
+        super().check_can_make()
+        if self.result is None:
+            raise File_maker_exception(self, "No result object specified")
+
+    def make_files(self):
+        """
+        Make the files(s) described by this object. Inheriting classes should write their own implementation.
+        """
+        # Do we want orientation or no?
+        with open(self.output, "wt") as file:
+            file.write(self.result.raw_atoms.to_xyz())

@@ -100,13 +100,18 @@ def add_molecule(
     
     
     # Load the input data.
-    cube = ase.io.read(cube_file, format="cube", read_data=True, full_output=True)
-    
-    # The centre of the cube is often offset, fix that by shifting the atoms.
-    cube["atoms"].translate(-cube["origin"][0:3])
-    
-    # Get the mol object.
-    mol = Batoms(name, from_ase = cube["atoms"])
+    if Path(cube_file).suffix == ".xyz":
+        cube = ase.io.read(cube_file, format="xyz")
+        mol = Batoms(name, from_ase = cube)
+
+    else:
+        cube = ase.io.read(cube_file, format="cube", read_data=True, full_output=True)
+        
+        # The centre of the cube is often offset, fix that by shifting the atoms.
+        cube["atoms"].translate(-cube["origin"][0:3])
+        
+        # Get the mol object.
+        mol = Batoms(name, from_ase = cube["atoms"])
     
     # Set some look and feel options.    
     
